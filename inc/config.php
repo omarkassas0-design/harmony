@@ -1,35 +1,44 @@
 <?php
-// Harmony Decor — site configuration.
-// Keep this file private. Never share APP_KEY or SETUP_KEY.
+// Harmony Decor — secure runtime configuration.
+// Keep all secrets and persistent data out of the public repository.
 if (!defined('HD')) { exit; }
 
-// Secret used to sign form tokens and encrypt the 2FA secret. Do not change after setup
-// (changing it only disables 2FA codes and contact-form tokens issued before the change).
-define('APP_KEY', '14787251128c44f84c5ecdaddd55bf2e6d0eff069f969ce4c46f78716795acdf');
-
-// One-time key required by admin/setup.php to create the first admin account.
-define('SETUP_KEY', 'C77tB3bwlq5oUW_7s2g55nfK');
-
-// Where the database and logs live. For maximum safety move the "data" folder OUTSIDE
-// public_html and change this path (the folder must be writable by PHP).
-define('DATA_DIR', dirname(__DIR__) . '/data');
+define('DATA_DIR', dirname(__DIR__) . '/.data');
 define('DB_FILE', DATA_DIR . '/hd_f37ea67fba55bd9a841d.sqlite');
+define('UPLOAD_DIR', DATA_DIR . '/uploads');
 
-// Uploaded images (must be writable by PHP).
-define('UPLOAD_DIR', dirname(__DIR__) . '/uploads');
+if (!is_dir(DATA_DIR) && !@mkdir(DATA_DIR, 0700, true) && !is_dir(DATA_DIR)) {
+    throw new RuntimeException('Cannot create private .data directory.');
+}
 
-// Full site address, e.g. 'https://www.example.com'. Leave empty to detect automatically.
+// Use a platform secret if configured; otherwise create a persistent private key.
+$envAppKey = getenv('HD_APP_KEY');
+if (is_string($envAppKey) && preg_match('/^[a-f0-9]{64}$/i', $envAppKey)) {
+    $appKey = strtolower($envAppKey);
+} else {
+    $keyFile = DATA_DIR . '/app.key';
+    if (!is_file($keyFile)) {
+        $handle = @fopen($keyFile, 'x');
+        if ($handle) {
+            fwrite($handle, bin2hex(random_bytes(32)));
+            fflush($handle);
+            @chmod($keyFile, 0600);
+            fclose($handle);
+        }
+    }
+    $appKey = is_file($keyFile) ? trim((string)@file_get_contents($keyFile)) : '';
+}
+if (!preg_match('/^[a-f0-9]{64}$/i', $appKey)) {
+    throw new RuntimeException('Cannot initialise private application key in .data.');
+}
+define('APP_KEY', $appKey);
+
+// Configure HD_SETUP_KEY in the hosting platform's secret settings before first admin setup.
+$setupKey = getenv('HD_SETUP_KEY');
+define('SETUP_KEY', is_string($setupKey) ? $setupKey : '');
+
 define('SITE_URL', '');
-
-// Set to true ONLY if the site sits behind Cloudflare / a reverse proxy that sets the real visitor IP.
 define('TRUST_PROXY', false);
-
-// Optional: restrict the admin panel to specific IP addresses, e.g. ['203.0.113.10'].
-// Leave empty to allow any IP (the login is still protected).
-define('ADMIN_IP_ALLOWLIST', []);
-
-// Default language when the visitor has no preference: 'ar' or 'en'.
+define('ADMIN_IP_ALLOWLIST', array());
 define('DEFAULT_LANG', 'ar');
-
-// Show PHP errors on screen (development only). Keep false on a live website.
 define('DEBUG', false);
