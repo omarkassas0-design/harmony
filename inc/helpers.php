@@ -209,7 +209,11 @@ function social_url(string $network, string $v): string
 
 function upload_url(string $rel): string
 {
-    return url('uploads/' . ltrim($rel, '/'));
+    $rel = ltrim(str_replace('\\\\', '/', $rel), '/');
+    if (!preg_match('#^(projects|site)/[A-Za-z0-9._\\-]+$#', $rel)) {
+        return '';
+    }
+    return url('media.php?f=' . rawurlencode($rel));
 }
 
 function slugify(string $s): string
