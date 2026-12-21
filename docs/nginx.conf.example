@@ -1,0 +1,30 @@
+# Nginx equivalent of the Apache .htaccess rules (adapt paths and PHP-FPM socket).
+server {
+    listen 443 ssl http2;
+    server_name example.com;
+    root /var/www/harmony-decor-website;
+    index index.php;
+    client_max_body_size 64m;
+
+    location ~ ^/(data|inc|docs)/ { deny all; return 404; }
+    location ~ /\.(?!well-known) { deny all; }
+    location ~* \.(sqlite|sqlite3|db|log|bak|sql|ini|md|tmp|flag)$ { deny all; }
+
+    # Uploads: never execute scripts
+    location ^~ /uploads/ {
+        location ~* \.(php\d?|phtml|phar|pht|pl|py|cgi|sh)$ { deny all; }
+        add_header X-Content-Type-Options nosniff always;
+        add_header Content-Security-Policy "default-src 'none'; img-src 'self'; sandbox" always;
+    }
+
+    location = /robots.txt  { rewrite ^ /robots.php last; }
+    location = /sitemap.xml { rewrite ^ /sitemap.php last; }
+    error_page 404 /404.php;
+
+    location / { try_files $uri $uri/ =404; }
+    location ~ \.php$ {
+        include fastcgi_params;
+        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+        fastcgi_pass unix:/run/php/php8.2-fpm.sock;
+    }
+}
