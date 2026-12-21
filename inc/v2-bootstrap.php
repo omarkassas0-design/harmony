@@ -56,6 +56,7 @@ function hd_db(): PDO {
     $pdo->exec("CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', message TEXT NOT NULL, ip_hash TEXT NOT NULL, created_at INTEGER NOT NULL, is_read INTEGER NOT NULL DEFAULT 0)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS auth_attempts (id INTEGER PRIMARY KEY, ip_hash TEXT NOT NULL, attempted_at INTEGER NOT NULL)");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS contact_attempts (id INTEGER PRIMARY KEY, ip_hash TEXT NOT NULL, attempted_at INTEGER NOT NULL)");
     $count=(int)$pdo->query('SELECT COUNT(*) FROM services')->fetchColumn();
     if ($count===0) {
       $s=$pdo->prepare('INSERT INTO services(title_ar,title_en,body_ar,body_en,icon,sort_order) VALUES(?,?,?,?,?,?)');
