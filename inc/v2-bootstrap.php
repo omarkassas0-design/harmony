@@ -18,6 +18,9 @@ header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
 header('Cross-Origin-Opener-Policy: same-origin');
 header('Cache-Control: no-store');
+header("Content-Security-Policy: default-src 'self'; img-src 'self' https://images.unsplash.com data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'");
+header('X-Permitted-Cross-Domain-Policies: none');
+header('Origin-Agent-Cluster: ?1');
 function hd_e(mixed $v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function hd_lang(): string {
     $l = $_GET['lang'] ?? $_SESSION['lang'] ?? 'ar';
@@ -44,6 +47,7 @@ function hd_db(): PDO {
     $pdo->exec("CREATE TABLE IF NOT EXISTS services (id INTEGER PRIMARY KEY, title_ar TEXT NOT NULL, title_en TEXT NOT NULL, body_ar TEXT NOT NULL, body_en TEXT NOT NULL, icon TEXT NOT NULL DEFAULT '✳', sort_order INTEGER NOT NULL DEFAULT 0)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS messages (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '', message TEXT NOT NULL, ip_hash TEXT NOT NULL, created_at INTEGER NOT NULL, is_read INTEGER NOT NULL DEFAULT 0)");
     $pdo->exec("CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL)");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS auth_attempts (id INTEGER PRIMARY KEY, ip_hash TEXT NOT NULL, attempted_at INTEGER NOT NULL)");
     $count=(int)$pdo->query('SELECT COUNT(*) FROM services')->fetchColumn();
     if ($count===0) {
       $s=$pdo->prepare('INSERT INTO services(title_ar,title_en,body_ar,body_en,icon,sort_order) VALUES(?,?,?,?,?,?)');
