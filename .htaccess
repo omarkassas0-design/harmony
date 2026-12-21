@@ -12,7 +12,5 @@ DirectoryIndex index.php
 </IfModule>
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  RewriteRule ^robots\.txt$ robots.php [L]
-  RewriteRule ^sitemap\.xml$ sitemap.php [L]
   RewriteRule ^(?:inc|data|uploads|\.data)/ - [F,L]
 </IfModule>
