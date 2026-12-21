@@ -1,15 +1,16 @@
 <?php
 require __DIR__ . '/../inc/v2-bootstrap.php';
-if(empty($_SESSION['admin_id'])){header('Location:/admin/login-v2.php',true,303);exit;}
+hd_admin_guard();
 if($_SERVER['REQUEST_METHOD']==='POST'){hd_csrf_check();$action=(string)($_POST['action']??'');
  if($action==='delete'){ $id=(int)($_POST['id']??0);$q=hd_db()->prepare('DELETE FROM projects WHERE id=?');$q->execute([$id]); }
  if($action==='save'){ $id=(int)($_POST['id']??0);$ar=trim((string)($_POST['title_ar']??''));$en=trim((string)($_POST['title_en']??''));$slug=strtolower(trim((string)($_POST['slug']??'')));$slug=preg_replace('/[^a-z0-9-]+/','-',$slug);$slug=trim($slug,'-');$catAr=trim((string)($_POST['category_ar']??''));$catEn=trim((string)($_POST['category_en']??''));$year=max(1900,min(2100,(int)($_POST['year']??date('Y'))));$descAr=trim((string)($_POST['description_ar']??''));$descEn=trim((string)($_POST['description_en']??''));$image=trim((string)($_POST['image']??''));
  if(isset($_FILES['image_file']) && (int)($_FILES['image_file']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
    $up=$_FILES['image_file'];
    if((int)$up['error']!==UPLOAD_ERR_OK || (int)$up['size']<1 || (int)$up['size']>8388608) { http_response_code(422); exit('Image upload failed or exceeds 8 MB.'); }
+   if(!function_exists('imagecreatefromstring')||!function_exists('imagewebp')){http_response_code(503);exit('The GD image extension with WebP support is required for uploads.');}
    $info=@getimagesize($up['tmp_name']);$mime=(new finfo(FILEINFO_MIME_TYPE))->file($up['tmp_name']);
    $allowed=['image/jpeg'=>IMAGETYPE_JPEG,'image/png'=>IMAGETYPE_PNG,'image/webp'=>IMAGETYPE_WEBP];
-   if(!$info || !isset($allowed[$mime]) || (int)$info[0]<1 || (int)$info[1]<1 || (int)$info[0]*(int)$info[1]>40000000){http_response_code(422);exit('Only valid JPG, PNG or WebP images up to 40 megapixels are allowed.');}
+   if(!$info || !isset($allowed[$mime]) || (int)$info[0]<1 || (int)$info[1]<1 || (int)$info[0]*(int)$info[1]>12000000){http_response_code(422);exit('Only valid JPG, PNG or WebP images up to 40 megapixels are allowed.');}
    $raw=file_get_contents($up['tmp_name']);$im=$raw===false?false:@imagecreatefromstring($raw);unset($raw);
    if(!$im){http_response_code(422);exit('Image could not be decoded.');}
    $name=bin2hex(random_bytes(16)).'.webp';$dest=HD_UPLOADS.'/projects/'.$name;
