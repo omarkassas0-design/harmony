@@ -6,6 +6,8 @@ $services=hd_db()->query('SELECT * FROM services ORDER BY sort_order ASC, id ASC
 $heroTitle=hd_setting('hero_title_'.$lang, $rtl?'مساحات تنبض بالحياة.':'Spaces shaped around life.');
 $heroText=hd_setting('hero_text_'.$lang,$rtl?'نصمّم وننفّذ مساحات معمارية وداخلية تجمع بين الهدوء، الوظيفة، والجمال الذي يدوم.':'We design and deliver architectural and interior spaces where calm, function and enduring beauty meet.');
 $heroImage=hd_setting('hero_image','https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85');
+if (preg_match('#^uploads/(projects|site)/[A-Za-z0-9_-]+\\.(webp|jpg|jpeg|png)$#i',$heroImage)) $heroImage=hd_url('media.php?f='.rawurlencode(substr($heroImage,8)));
+if (!filter_var($heroImage,FILTER_VALIDATE_URL) && !str_starts_with($heroImage,'/media.php?')) $heroImage='https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85';
 function project_image(string $img): string { return $img!=='' && preg_match('#^uploads/(projects|site)/[A-Za-z0-9_-]+\\.(webp|jpg|jpeg|png)$#i',$img) ? hd_url('media.php?f='.rawurlencode(substr($img,8))) : 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80'; }
 ?><!doctype html>
 <html lang="<?=hd_e($lang)?>" dir="<?=$rtl?'rtl':'ltr'?>">
