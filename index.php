@@ -6,7 +6,7 @@ $services=hd_db()->query('SELECT * FROM services ORDER BY sort_order ASC, id ASC
 $heroTitle=hd_setting('hero_title_'.$lang, $rtl?'مساحات تنبض بالحياة.':'Spaces shaped around life.');
 $heroText=hd_setting('hero_text_'.$lang,$rtl?'نصمّم وننفّذ مساحات معمارية وداخلية تجمع بين الهدوء، الوظيفة، والجمال الذي يدوم.':'We design and deliver architectural and interior spaces where calm, function and enduring beauty meet.');
 $heroImage=hd_setting('hero_image','https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85');
-function project_image(string $img): string { return $img!=='' && preg_match('#^uploads/[a-zA-Z0-9_./-]+$#',$img) ? hd_url($img) : 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80'; }
+function project_image(string $img): string { return $img!=='' && preg_match('#^uploads/(projects|site)/[A-Za-z0-9_-]+\\.(webp|jpg|jpeg|png)$#i',$img) ? hd_url('media.php?f='.rawurlencode(substr($img,8))) : 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80'; }
 ?><!doctype html>
 <html lang="<?=hd_e($lang)?>" dir="<?=$rtl?'rtl':'ltr'?>">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f3ed"><title><?=hd_e(hd_setting('seo_title_'.$lang,$rtl?'هارموني ديكور | تصميم معماري وداخلي':'Harmony Decor | Architecture & Interiors'))?></title><meta name="description" content="<?=hd_e(hd_setting('seo_description_'.$lang,$heroText))?>"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="<?=hd_url('assets/css/v2.css')?>"><script defer src="<?=hd_url('assets/js/v2.js')?>"></script></head>
