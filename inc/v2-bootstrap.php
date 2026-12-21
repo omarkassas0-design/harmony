@@ -20,6 +20,7 @@ header('Cross-Origin-Opener-Policy: same-origin');
 header('Cache-Control: no-store');
 header("Content-Security-Policy: default-src 'self'; img-src 'self' https: data:; style-src 'self' https://fonts.googleapis.com 'unsafe-inline'; font-src 'self' https://fonts.gstatic.com; script-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'self'; object-src 'none'");
 header('X-Permitted-Cross-Domain-Policies: none');
+header('Strict-Transport-Security: max-age=31536000; includeSubDomains');
 header('Origin-Agent-Cluster: ?1');
 function hd_e(mixed $v): string { return htmlspecialchars((string)$v, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 function hd_lang(): string {
