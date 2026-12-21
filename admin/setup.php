@@ -31,7 +31,7 @@ if (is_post()) {
     } elseif (!hash_equals(SETUP_KEY, $key)) {
         throttle_hit($ipKey, 6, 1800);
         usleep(random_int(300000, 600000));
-        $error = 'مفتاح الإعداد غير صحيح. ستجده في الملف inc/config.php باسم SETUP_KEY.';
+        $error = 'مفتاح الإعداد غير صحيح. راجع قيمة HD_SETUP_KEY في إعدادات متغيرات البيئة للاستضافة.';
     } elseif (!preg_match('/^[A-Za-z0-9_.\-]{3,32}$/', $username)) {
         $error = 'اسم المستخدم: من 3 إلى 32 حرفاً إنجليزياً أو أرقاماً (يُسمح بـ . _ -).';
     } elseif ($p1 !== $p2) {
@@ -60,7 +60,7 @@ plain_head('الإعداد الأول');
 <?php if ($error !== ''): ?><div class="flash flash--err" role="alert"><?= e($error) ?></div><?php endif; ?>
 <form method="post" autocomplete="off" class="stack">
   <?= csrf_field() ?>
-  <label class="f"><span>مفتاح الإعداد (SETUP_KEY من الملف inc/config.php)</span>
+  <label class="f"><span>مفتاح الإعداد (HD_SETUP_KEY من إعدادات الاستضافة)</span>
     <input name="setup_key" type="text" required dir="ltr" autocomplete="off"></label>
   <label class="f"><span>اسم المستخدم</span>
     <input name="username" type="text" value="<?= e($username) ?>" required dir="ltr" autocomplete="off"></label>
