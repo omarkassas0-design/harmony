@@ -1,47 +1,30 @@
-# موقع هارموني ديكور — دليل التشغيل
+# Harmony Decor v2 — PHP + SQLite, no external database service required
 
-موقع للمهندس محمد غزوان قصاص، بالعربية والإنجليزية، مصمم للموبايل أولاً، مع لوحة تحكم كاملة.
-التقنية: PHP 7.4 أو أحدث + قاعدة SQLite (لا تحتاج إعداد قاعدة بيانات). تعمل على أي استضافة cPanel عادية.
+## Runtime
+- PHP 8.2+
+- PDO SQLite and Fileinfo extensions
+- Writable private storage directory (default: `.private` under the project root)
+- No Supabase, Firebase or external database is used.
 
-## 1) الرفع
-1. فك الضغط وارفع **محتويات** المجلد `harmony-decor-website` إلى `public_html` (أو إلى مجلد الدومين).
-2. تأكد أن المجلدين `data` و `uploads` قابلان للكتابة (صلاحية 755، أو 775 إن لزم).
-3. اختر PHP 8.1 أو أحدث من لوحة الاستضافة، وفعّل الإضافات: `pdo_sqlite`, `gd`, `mbstring`, `fileinfo`, `openssl`.
-4. فعّل شهادة SSL (HTTPS) من لوحة الاستضافة، ثم في ملف `.htaccess` أزل علامة `#` من أسطر «Force HTTPS».
+## Deploy on noconfig
+Import this repository from GitHub and select its PHP runtime. Configure these environment secrets before opening the setup page:
+- `HD_SETUP_KEY`: a unique random secret of at least 32 characters.
+- `HD_APP_KEY`: optional 64-character hexadecimal key for signing private identifiers.
+- `HD_STORAGE_PATH`: optional persistent writable path outside the public web root. If omitted, the app uses `.private`.
 
-## 2) إنشاء حساب الأدمن (مرة واحدة)
-1. افتح: `https://موقعك/admin/setup.php`
-2. أدخل **مفتاح الإعداد SETUP_KEY** (تجده في الملف `inc/config.php`)، ثم اسم مستخدم وكلمة سر قوية (12 حرفاً فأكثر).
-3. سجّل الدخول من `https://موقعك/admin/` ثم افتح «الحساب والأمان» وفعّل **التحقق بخطوتين**.
-4. افتح «فحص الاستضافة» وتأكد أن كل البنود خضراء.
+The host must provide persistent writable storage for SQLite and uploaded media. Confirm that the platform preserves this directory across redeploys before production use.
 
-## 3) ماذا تتحكم به من لوحة الأدمن
-- **إعدادات الموقع**: الاسم، الشعار، العناوين، النبذة، الصور، الهاتف، واتساب، إنستغرام، فيسبوك، الألوان، عناوين الأقسام وإظهارها أو إخفاؤها، إعدادات محركات البحث.
-- **الخدمات، المشاريع (بالصور)، المهارات، الأرقام، آراء العملاء**: إضافة وتعديل وحذف وإخفاء وترتيب.
-- **الرسائل**: كل ما يرسله الزوار من نموذج التواصل (مع رد مباشر عبر واتساب).
-- **نسخة احتياطية** لقاعدة البيانات.
-كل نص له حقلان: عربي وإنجليزي. الأقسام الفارغة (مهارات، أرقام، آراء) لا تظهر في الموقع حتى تضيف محتوى.
+## First administrator
+Open `/admin/setup-v2.php` once after configuring `HD_SETUP_KEY`. Create a unique username and a password of at least 14 characters. Setup closes after the first administrator is created. Then sign in at `/admin/login-v2.php`.
 
-## 4) الأمان المطبّق
-- كلمات السر بـ Argon2id/bcrypt، قفل مؤقت بعد المحاولات الفاشلة، تحقق بخطوتين (TOTP) اختياري.
-- جلسات محمية (HttpOnly، SameSite=Strict، Secure عند HTTPS، انتهاء بعد 30 دقيقة خمول، ربط بالمتصفح).
-- حماية CSRF على كل نماذج الأدمن، وتحقق من الأصل (Origin).
-- استعلامات SQL محضّرة بالكامل، وتهريب كل المخرجات (XSS).
-- ترويسات أمان: CSP صارمة، HSTS، X-Frame-Options، nosniff، Referrer-Policy، Permissions-Policy.
-- رفع الصور: فحص النوع الحقيقي، إعادة ترميز بالكامل (تُزال أي بيانات مخفية)، أسماء عشوائية، ومنع تنفيذ أي ملف في مجلد uploads.
-- نموذج التواصل: رمز موقّع، حقل فخ للروبوتات، حدّ للإرسال لكل IP.
-- قاعدة البيانات باسم عشوائي داخل مجلد data المغلق بملف .htaccess.
+## Security notes
+- Prepared SQLite statements and strict input validation.
+- Password hashing using PHP `password_hash`.
+- Session strict mode, HttpOnly cookies, SameSite cookies and session ID rotation.
+- CSRF tokens on state-changing forms.
+- Security headers and a restrictive Content Security Policy.
+- Private storage for the database and uploaded media; media is served through a constrained image endpoint.
+- Never commit secrets, database files, backups or user uploads to Git.
 
-### توصيات إضافية
-- انقل مجلد `data` **خارج** `public_html` ثم عدّل المسار `DATA_DIR` في `inc/config.php` (أفضل حماية).
-- إن استخدمت Cloudflare اجعل `TRUST_PROXY` تساوي `true` في `inc/config.php`.
-- لتقييد لوحة الأدمن بعنوان IP معين استخدم `ADMIN_IP_ALLOWLIST`.
-- بعد الانتهاء يمكنك حذف `admin/setup.php`.
-- إن نسيت كلمة السر: أنشئ ملفاً فارغاً اسمه `reset.flag` داخل مجلد `data` ثم افتح `admin/setup.php` من جديد.
-- خذ نسخة احتياطية شهرية: قاعدة البيانات من لوحة الأدمن + مجلد `uploads` عبر مدير الملفات.
-
-## 5) مشاكل شائعة
-- **صفحة خطأ 500**: افتح `data/logs/php-error.log` لمعرفة السبب. إن كان بسبب سطر `Options` في `.htaccess` احذفه.
-- **لا تُرفع الصور**: افحص صلاحيات `uploads` وحدود الرفع في «فحص الاستضافة».
-- **الخطوط**: يحمّل الموقع خطوط Google Fonts (Reem Kufi, IBM Plex Sans Arabic, Marcellus). إن حُجبت يستخدم خطوط النظام تلقائياً.
-- **Nginx**: راجع `docs/nginx.conf.example`.
+## Important
+This is an initial production-oriented rebuild, not a claim of completed penetration testing or a guarantee against all vulnerabilities. Verify the hosting platform's PHP version, PDO SQLite/Fileinfo support, persistent storage, HTTPS enforcement, backup/restore and file permission behavior before launch. Run an independent security review before handling sensitive client information.
