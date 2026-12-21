@@ -4,3 +4,15 @@
 
 .topbar{position:relative}.menu-toggle{display:none;border:1px solid var(--line);background:transparent;padding:8px 12px;color:var(--ink);font-size:11px}.button:focus-visible,.lang:focus-visible,a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--olive);outline-offset:4px}
 @media(max-width:800px){.menu-toggle{display:inline-flex}.menu-open .nav{display:flex;position:absolute;z-index:5;top:69px;left:0;right:0;background:var(--paper);padding:22px;flex-direction:column;align-items:flex-start;border:1px solid var(--line);gap:18px}.nav-tools{gap:9px}}
+
+/* Image skeleton loading */
+.skeleton-media{position:relative;isolation:isolate;background:#dedbd2;overflow:hidden}
+.skeleton-media::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(105deg,transparent 25%,rgba(255,255,255,.52) 45%,rgba(255,255,255,.16) 55%,transparent 72%);transform:translateX(-100%);animation:hd-skeleton-shimmer 1.45s ease-in-out infinite}
+.skeleton-media img{position:relative;z-index:0;opacity:0;transition:opacity .55s ease}
+.skeleton-media.is-loaded::before{opacity:0;animation:none;transition:opacity .35s ease}
+.skeleton-media.is-loaded img{opacity:1}
+.skeleton-media.is-error::before{opacity:0;animation:none}
+@keyframes hd-skeleton-shimmer{100%{transform:translateX(100%)}}
+[dir=rtl] .skeleton-media::before{transform:translateX(100%);animation-name:hd-skeleton-shimmer-rtl}
+@keyframes hd-skeleton-shimmer-rtl{100%{transform:translateX(-100%)}}
+@media(prefers-reduced-motion:reduce){.skeleton-media::before{animation:none;transform:none;background:rgba(255,255,255,.18)}.skeleton-media img{transition:none}}
