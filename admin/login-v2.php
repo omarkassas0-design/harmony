@@ -9,7 +9,8 @@ $blocked=(int)$rate->fetchColumn()>=8;
 if ($_SERVER['REQUEST_METHOD']==='POST' && !$blocked) {
  hd_csrf_check();$user=trim((string)($_POST['username']??''));$pass=(string)($_POST['password']??'');
  $q=hd_db()->prepare('SELECT id,password_hash FROM admins WHERE username=?');$q->execute([$user]);$a=$q->fetch();
- if ($a && password_verify($pass,$a['password_hash'])) { if(password_needs_rehash($a['password_hash'],PASSWORD_DEFAULT)){ $u=hd_db()->prepare('UPDATE admins SET password_hash=? WHERE id=?');$u->execute([password_hash($pass,PASSWORD_DEFAULT),$a['id']]); } session_regenerate_id(true);$_SESSION['admin_id']=(int)$a['id'];$_SESSION['login_at']=time();header('Location: /admin/index-v2.php',true,303);exit; }
+ $valid=password_verify($pass,$a['password_hash'] ?? '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.');
+ if ($a && $valid) { if(password_needs_rehash($a['password_hash'],PASSWORD_DEFAULT)){ $u=hd_db()->prepare('UPDATE admins SET password_hash=? WHERE id=?');$u->execute([password_hash($pass,PASSWORD_DEFAULT),$a['id']]); } session_regenerate_id(true);$_SESSION['admin_id']=(int)$a['id'];$_SESSION['login_at']=time();header('Location: /admin/index-v2.php',true,303);exit; }
  $ins=hd_db()->prepare('INSERT INTO auth_attempts(ip_hash,attempted_at) VALUES(?,?)');$ins->execute([$ipHash,time()]);hd_db()->exec('DELETE FROM auth_attempts WHERE attempted_at < '.(time()-86400));usleep(350000);$error='Invalid username or password.';
 }
 if($blocked){$error='Too many attempts. Try again in 15 minutes.';}
