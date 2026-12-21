@@ -6,7 +6,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){hd_csrf_check();$action=(string)($_POST[
  if($action==='save'){ $id=(int)($_POST['id']??0);$ar=trim((string)($_POST['title_ar']??''));$en=trim((string)($_POST['title_en']??''));$slug=strtolower(trim((string)($_POST['slug']??'')));$slug=preg_replace('/[^a-z0-9-]+/','-',$slug);$slug=trim($slug,'-');$catAr=trim((string)($_POST['category_ar']??''));$catEn=trim((string)($_POST['category_en']??''));$year=max(1900,min(2100,(int)($_POST['year']??date('Y'))));$descAr=trim((string)($_POST['description_ar']??''));$descEn=trim((string)($_POST['description_en']??''));$image=trim((string)($_POST['image']??''));
  if(isset($_FILES['image_file']) && (int)($_FILES['image_file']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_NO_FILE){
    $up=$_FILES['image_file'];
-   if((int)$up['error']!==UPLOAD_ERR_OK || (int)$up['size']<1 || (int)$up['size']>8388608) { http_response_code(422); exit('Image upload failed or exceeds 8 MB.'); }
+   if((int)$up['error']!==UPLOAD_ERR_OK || !is_uploaded_file($up['tmp_name']) || (int)$up['size']<1 || (int)$up['size']>8388608) { http_response_code(422); exit('Image upload failed or exceeds 8 MB.'); }
    if(!function_exists('imagecreatefromstring')||!function_exists('imagewebp')){http_response_code(503);exit('The GD image extension with WebP support is required for uploads.');}
    $info=@getimagesize($up['tmp_name']);$mime=(new finfo(FILEINFO_MIME_TYPE))->file($up['tmp_name']);
    $allowed=['image/jpeg'=>IMAGETYPE_JPEG,'image/png'=>IMAGETYPE_PNG,'image/webp'=>IMAGETYPE_WEBP];
