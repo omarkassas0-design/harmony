@@ -10,7 +10,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){hd_csrf_check();$action=(string)($_POST[
    if(!function_exists('imagecreatefromstring')||!function_exists('imagewebp')){http_response_code(503);exit('The GD image extension with WebP support is required for uploads.');}
    $info=@getimagesize($up['tmp_name']);$mime=(new finfo(FILEINFO_MIME_TYPE))->file($up['tmp_name']);
    $allowed=['image/jpeg'=>IMAGETYPE_JPEG,'image/png'=>IMAGETYPE_PNG,'image/webp'=>IMAGETYPE_WEBP];
-   if(!$info || !isset($allowed[$mime]) || (int)$info[0]<1 || (int)$info[1]<1 || (int)$info[0]*(int)$info[1]>12000000){http_response_code(422);exit('Only valid JPG, PNG or WebP images up to 40 megapixels are allowed.');}
+   if(!$info || !isset($allowed[$mime]) || (int)$info[0]<1 || (int)$info[1]<1 || (int)$info[0]*(int)$info[1]>12000000){http_response_code(422);exit('Only valid JPG, PNG or WebP images up to 12 megapixels are allowed.');}
    $raw=file_get_contents($up['tmp_name']);$im=$raw===false?false:@imagecreatefromstring($raw);unset($raw);
    if(!$im){http_response_code(422);exit('Image could not be decoded.');}
    $name=bin2hex(random_bytes(16)).'.webp';$dest=HD_UPLOADS.'/projects/'.$name;
