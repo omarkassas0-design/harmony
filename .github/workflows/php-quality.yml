@@ -1,0 +1,19 @@
+name: PHP quality gate
+on:
+  push:
+    branches: ["rebuild/harmony-v2"]
+  pull_request:
+    branches: ["main"]
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: pdo_sqlite, gd, fileinfo, mbstring
+      - name: PHP syntax check
+        run: find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: Check required runtime extensions
+        run: php -r "foreach (['pdo_sqlite','gd','fileinfo','mbstring'] as $e) { if (!extension_loaded($e)) { fwrite(STDERR, 'Missing extension: '.$e.PHP_EOL); exit(1); } }"
