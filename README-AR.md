@@ -2,7 +2,7 @@
 
 ## Runtime
 - PHP 8.2+
-- PDO SQLite and Fileinfo extensions
+- PDO SQLite, Fileinfo, GD (WebP support) and mbstring extensions
 - Writable private storage directory (default: `.private` under the project root)
 - No Supabase, Firebase or external database is used.
 
