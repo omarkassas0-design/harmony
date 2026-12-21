@@ -3,14 +3,14 @@
 ## Runtime
 - PHP 8.2+
 - PDO SQLite, Fileinfo, GD (WebP support) and mbstring extensions
-- Writable private storage directory (default: `.private` under the project root)
+- Writable private storage directory (default: `.data` under the project root)
 - No Supabase, Firebase or external database is used.
 
 ## Deploy on noconfig
 Import this repository from GitHub and select its PHP runtime. Configure these environment secrets before opening the setup page:
 - `HD_SETUP_KEY`: a unique random secret of at least 32 characters.
 - `HD_APP_KEY`: optional 64-character hexadecimal key for signing private identifiers.
-- `HD_STORAGE_PATH`: optional persistent writable path outside the public web root. If omitted, the app uses `.private`.
+- `HD_STORAGE_PATH`: optional persistent writable path outside the public web root. If omitted, the app uses `.data`.
 
 The host must provide persistent writable storage for SQLite and uploaded media. Confirm that the platform preserves this directory across redeploys before production use.
 
