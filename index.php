@@ -1,188 +1,29 @@
 <?php
-define('HD', true);
-require __DIR__ . '/inc/bootstrap.php';
-require __DIR__ . '/inc/layout.php';
-
-$st = site_state();
-$brand = sl('brand_name');
-$projects = array();
-if (section_on('projects') && $st['project_count'] > 0) {
-    $projects = rows(project_select_sql() . ' WHERE p.visible = 1 ORDER BY p.featured DESC, p.id DESC LIMIT 6');
-}
-$links = contact_links();
-$heroImg = safe_upload_rel(setting('hero_image'));
-$aboutImg = safe_upload_rel(setting('about_image'));
-$aboutText = sl('about_text');
-$logo = site_logo();
-
-$ld = array(
-    '@context' => 'https://schema.org',
-    '@type' => 'GeneralContractor',
-    'name' => $brand,
-    'url' => abs_url(''),
-    'image' => abs_url('assets/img/og-default.jpg'),
-    'description' => sl('seo_description'),
-);
-if (setting('phone') !== '') {
-    $ld['telephone'] = setting('phone');
-}
-if (filter_var(setting('email'), FILTER_VALIDATE_EMAIL)) {
-    $ld['email'] = setting('email');
-}
-if (sl('address') !== '') {
-    $ld['address'] = array('@type' => 'PostalAddress', 'streetAddress' => sl('address'));
-}
-$same = array_values(social_links());
-if ($same) {
-    $ld['sameAs'] = $same;
-}
-
-public_head(array('home' => true, 'path' => 'index.php', 'jsonld' => $ld, 'body' => 'page-home'));
-?>
-<section class="hero" id="hero">
-  <?php if ($heroImg !== ''): ?>
-  <img class="hero__img" src="<?= e(upload_url($heroImg)) ?>" alt="" fetchpriority="high" decoding="async">
-  <?php endif; ?>
-  <div class="wrap hero__grid">
-    <div class="hero__copy">
-      <p class="hero__who"><?= e(sl('owner_name')) ?><?php if (sl('owner_title') !== ''): ?><span><?= e(sl('owner_title')) ?></span><?php endif; ?></p>
-      <h1 class="hero__title"><?= e(sl('hero_title')) ?></h1>
-      <?php if (sl('hero_subtitle') !== ''): ?><p class="hero__sub"><?= e(sl('hero_subtitle')) ?></p><?php endif; ?>
-      <div class="hero__cta">
-        <?php if ($links['whatsapp'] !== ''): ?>
-        <a class="btn btn--primary" href="<?= e($links['whatsapp']) ?>" target="_blank" rel="noopener noreferrer"><?= social_svg('whatsapp') ?><?= e(t('cta_whatsapp')) ?></a>
-        <?php endif; ?>
-        <?php if ($projects): ?>
-        <a class="btn btn--ghost" href="#projects"><?= e(t('cta_projects')) ?></a>
-        <?php endif; ?>
-      </div>
-    </div>
-    <div class="wall" aria-hidden="true">
-      <span class="course"></span><span class="course"></span><span class="course"></span><span class="course"></span><span class="course"></span><span class="course"></span><span class="course"></span>
-    </div>
-  </div>
-</section>
-
-<?php if (section_on('services') && $st['services']): ?>
-<section class="section" id="services">
-  <div class="wrap">
-    <header class="section__head">
-      <h2><?= e(sl('sec_services_title')) ?></h2>
-      <?php if (sl('sec_services_intro') !== ''): ?><p><?= e(sl('sec_services_intro')) ?></p><?php endif; ?>
-    </header>
-    <ul class="services">
-      <?php foreach ($st['services'] as $sv): ?>
-      <li class="service">
-        <span class="service__icon"><?= icon_svg((string)$sv['icon']) ?></span>
-        <h3 class="service__title"><?= e(loc($sv, 'title')) ?></h3>
-        <p class="service__text"><?= e(loc($sv, 'desc')) ?></p>
-      </li>
-      <?php endforeach; ?>
-    </ul>
-  </div>
-</section>
-<?php endif; ?>
-
-<?php if ($projects): ?>
-<section class="section section--stone" id="projects">
-  <div class="wrap">
-    <header class="section__head">
-      <h2><?= e(sl('sec_projects_title')) ?></h2>
-      <?php if (sl('sec_projects_intro') !== ''): ?><p><?= e(sl('sec_projects_intro')) ?></p><?php endif; ?>
-    </header>
-    <div class="cards">
-      <?php foreach ($projects as $p): ?>
-      <?= project_card_html($p) ?>
-      <?php endforeach; ?>
-    </div>
-    <?php if ($st['project_count'] > count($projects)): ?>
-    <p class="more"><a class="btn btn--dark" href="<?= e(lurl('projects.php')) ?>"><?= e(t('all_projects')) ?></a></p>
-    <?php endif; ?>
-  </div>
-</section>
-<?php endif; ?>
-
-<?php if (section_on('about') && ($aboutText !== '' || $aboutImg !== '')): ?>
-<section class="section" id="about">
-  <div class="wrap about">
-    <div class="about__media">
-      <?php if ($aboutImg !== ''): ?>
-      <img src="<?= e(upload_url($aboutImg)) ?>" alt="<?= e(sl('owner_name')) ?>" loading="lazy" decoding="async">
-      <?php else: ?>
-      <div class="about__mono">
-        <?php if ($logo['alpha']): ?><img src="<?= e($logo['url']) ?>" alt="" width="<?= (int)$logo['w'] ?>" height="<?= (int)$logo['h'] ?>" loading="lazy"><?php else: ?><span><?= e($brand) ?></span><?php endif; ?>
-      </div>
-      <?php endif; ?>
-    </div>
-    <div class="about__text">
-      <h2><?= e(sl('sec_about_title')) ?></h2>
-      <p class="about__role"><strong><?= e(sl('owner_name')) ?></strong><?php if (sl('owner_title') !== ''): ?><span><?= e(sl('owner_title')) ?></span><?php endif; ?></p>
-      <div class="prose"><?= text_html($aboutText) ?></div>
-    </div>
-  </div>
-  <?php if (section_on('stats') && $st['stats']): ?>
-  <div class="wrap">
-    <ul class="stats">
-      <?php foreach ($st['stats'] as $x): ?>
-      <li class="stat"><strong dir="ltr"><?= (int)$x['value'] ?><?= e($x['suffix']) ?></strong><span><?= e(loc($x, 'label')) ?></span></li>
-      <?php endforeach; ?>
-    </ul>
-  </div>
-  <?php endif; ?>
-</section>
-<?php endif; ?>
-
-<?php if (section_on('skills') && $st['skills']): ?>
-<section class="section section--stone" id="skills">
-  <div class="wrap">
-    <header class="section__head">
-      <h2><?= e(sl('sec_skills_title')) ?></h2>
-      <?php if (sl('sec_skills_intro') !== ''): ?><p><?= e(sl('sec_skills_intro')) ?></p><?php endif; ?>
-    </header>
-    <ul class="skills">
-      <?php foreach ($st['skills'] as $k): ?>
-      <?php $lv = (int)(round(max(0, min(100, (int)$k['level'])) / 5) * 5); ?>
-      <li class="skill">
-        <span class="skill__name"><?= e(loc($k, 'name')) ?></span>
-        <?php if ($lv > 0): ?><span class="skill__bar" role="img" aria-label="<?= $lv ?>%"><i class="lv-<?= $lv ?>"></i></span><?php endif; ?>
-      </li>
-      <?php endforeach; ?>
-    </ul>
-  </div>
-</section>
-<?php endif; ?>
-
-<?php if (section_on('testimonials') && $st['testimonials']): ?>
-<section class="section" id="testimonials">
-  <div class="wrap">
-    <header class="section__head">
-      <h2><?= e(sl('sec_testimonials_title')) ?></h2>
-    </header>
-    <div class="quotes">
-      <?php foreach ($st['testimonials'] as $q): ?>
-      <figure class="quote">
-        <blockquote><p><?= e(loc($q, 'text')) ?></p></blockquote>
-        <figcaption><strong><?= e(loc($q, 'name')) ?></strong><?php if (loc($q, 'role') !== ''): ?><span><?= e(loc($q, 'role')) ?></span><?php endif; ?></figcaption>
-      </figure>
-      <?php endforeach; ?>
-    </div>
-  </div>
-</section>
-<?php endif; ?>
-
-<?php if (section_on('contact')): ?>
-<section class="section section--dark" id="contact">
-  <div class="wrap contact">
-    <div class="contact__info">
-      <h2><?= e(sl('sec_contact_title')) ?></h2>
-      <?php if (sl('sec_contact_intro') !== ''): ?><p class="contact__intro"><?= e(sl('sec_contact_intro')) ?></p><?php endif; ?>
-      <?= contact_details_html() ?>
-    </div>
-    <div class="contact__form">
-      <?= contact_notice_html() ?>
-      <?= contact_form_html('home') ?>
-    </div>
-  </div>
-</section>
-<?php endif; ?>
-<?php public_foot(array('home' => true)); ?>
+require __DIR__ . '/inc/v2-bootstrap.php';
+$lang=hd_lang(); $rtl=$lang==='ar';
+$projects=hd_db()->query('SELECT * FROM projects ORDER BY featured DESC, sort_order ASC, id DESC LIMIT 6')->fetchAll();
+$services=hd_db()->query('SELECT * FROM services ORDER BY sort_order ASC, id ASC')->fetchAll();
+$heroTitle=hd_setting('hero_title_'.$lang, $rtl?'مساحات تنبض بالحياة.':'Spaces shaped around life.');
+$heroText=hd_setting('hero_text_'.$lang,$rtl?'نصمّم وننفّذ مساحات معمارية وداخلية تجمع بين الهدوء، الوظيفة، والجمال الذي يدوم.':'We design and deliver architectural and interior spaces where calm, function and enduring beauty meet.');
+$heroImage=hd_setting('hero_image','https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85');
+if (preg_match('#^uploads/(projects|site)/[A-Za-z0-9_-]+\\.(webp|jpg|jpeg|png)$#i',$heroImage)) $heroImage=hd_url('media.php?f='.rawurlencode(substr($heroImage,8)));
+if (!filter_var($heroImage,FILTER_VALIDATE_URL) && !str_starts_with($heroImage,'/media.php?')) $heroImage='https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1800&q=85';
+function project_image(string $img): string { return $img!=='' && preg_match('#^uploads/(projects|site)/[A-Za-z0-9_-]+\\.(webp|jpg|jpeg|png)$#i',$img) ? hd_url('media.php?f='.rawurlencode(substr($img,8))) : 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80'; }
+?><!doctype html>
+<html lang="<?=hd_e($lang)?>" dir="<?=$rtl?'rtl':'ltr'?>">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f3ed"><link rel="icon" href="/assets/img/favicon.png" type="image/png"><title><?=hd_e(hd_setting('seo_title_'.$lang,$rtl?'هارموني ديكور | تصميم معماري وداخلي':'Harmony Decor | Architecture & Interiors'))?></title><meta name="description" content="<?=hd_e(hd_setting('seo_description_'.$lang,$heroText))?>"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="<?=hd_url('assets/css/v2.css')?>"><script defer src="<?=hd_url('assets/js/v2.js')?>"></script></head>
+<body>
+<header class="wrap topbar"><a class="brand" href="<?=hd_url()?>">harmony<small>architecture · interiors</small></a><nav class="nav"><a href="#about"><?=hd_t('من نحن','Studio')?></a><a href="#projects"><?=hd_t('المشاريع','Projects')?></a><a href="#services"><?=hd_t('الخدمات','Services')?></a><a href="#contact"><?=hd_t('تواصل معنا','Contact')?></a></nav><button class="menu-toggle" type="button" data-menu aria-label="Toggle navigation"><?=hd_t('القائمة','Menu')?> ☰</button><div class="nav-tools"><a href="?lang=<?=$rtl?'en':'ar'?>" class="lang"><?=$rtl?'EN':'عربي'?></a><a href="<?=hd_url('admin/login-v2.php')?>">↗</a></div></header>
+<main>
+<section class="wrap hero"><div class="hero-grid"><div class="hero-copy"><div class="hero-kicker eyebrow"><?=hd_t('استوديو هارموني للتصميم','Harmony design studio')?></div><h1 class="display"><?=nl2br(hd_e($heroTitle))?></h1><p><?=hd_e($heroText)?></p><a class="button" href="#projects"><?=hd_t('اكتشف أعمالنا','Explore our work')?> <span>↗</span></a></div><div class="hero-media"><img src="<?=hd_e($heroImage)?>" alt="Harmony Decor interior architecture"><div class="media-caption">01 / spaces with soul</div></div></div></section>
+<section class="wrap intro reveal" id="about"><div><div class="eyebrow"><?=hd_t('فلسفتنا','Our philosophy')?></div></div><div><h2><?=hd_t('نؤمن أن التصميم الجيد لا يلفت النظر فقط، بل يجعل الحياة أجمل.','Good design does more than catch the eye. It makes life better.')?></h2><p><?=hd_t('نبدأ بالإنصات، نفهم المكان وأصحابه، ثم نصوغ رؤية متكاملة توازن بين التفاصيل المعمارية والراحة اليومية.','We listen first, understand the place and its people, then shape a complete vision balancing architectural detail with everyday comfort.')?></p></div></section>
+<section class="projects" id="projects"><div class="wrap"><div class="section-head"><div><div class="eyebrow"><?=hd_t('مختارات من أعمالنا','Selected work')?></div><h2><?=hd_t('مشاريع مختارة','Selected projects')?></h2></div><a class="button light" href="<?=hd_url('projects.php')?>"><?=hd_t('كل المشاريع','All projects')?> ↗</a></div><div class="project-grid">
+<?php if($projects): foreach($projects as $i=>$p):?><a class="project-card reveal" href="<?=hd_url('project.php?slug='.rawurlencode($p['slug']))?>"><div class="project-image"><img loading="lazy" src="<?=hd_e(project_image($p['image']))?>" alt="<?=hd_e($p['title_'.$lang] ?: $p['title_ar'])?>"></div><div class="project-meta"><span><?=hd_e($p['category_'.$lang] ?: $p['category_en'])?></span><span><?=hd_e((string)$p['year'])?></span></div><h3 class="project-title"><?=hd_e($p['title_'.$lang] ?: $p['title_ar'])?></h3></a><?php endforeach; else: ?>
+<a class="project-card reveal" href="#contact"><div class="project-image"><img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=80" alt="Warm modern living space"></div><div class="project-meta"><span>RESIDENTIAL</span><span>2026</span></div><h3 class="project-title"><?=hd_t('بيت من ضوء','A home in light')?></h3></a>
+<a class="project-card reveal" href="#contact"><div class="project-image"><img src="https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=1200&q=80" alt="Contemporary interior"></div><div class="project-meta"><span>INTERIOR</span><span>2026</span></div><h3 class="project-title"><?=hd_t('هدوء التفاصيل','Quiet details')?></h3></a>
+<?php endif;?></div></div></section>
+<section class="wrap services" id="services"><div class="section-head"><div><div class="eyebrow"><?=hd_t('ما نقدمه','What we do')?></div><h2><?=hd_t('خدماتنا','Our services')?></h2></div></div><div class="service-list"><?php foreach($services as $i=>$s):?><article class="service reveal"><span class="service-no">0<?=($i+1)?></span><h3><?=hd_e($s['title_'.$lang] ?: $s['title_ar'])?></h3><p><?=hd_e($s['body_'.$lang] ?: $s['body_ar'])?></p><span class="service-arrow">↗</span></article><?php endforeach;?></div></section>
+<section class="quote"><div class="wrap"><div class="eyebrow" style="color:#e2e0d4"><?=hd_t('فكرة نؤمن بها','A belief')?></div><blockquote><?=hd_t('«الجمال الحقيقي يسكن في التفاصيل التي لا تحتاج إلى شرح.»','“True beauty lives in details that need no explanation.”')?></blockquote></div></section>
+<section class="wrap contact" id="contact"><div><div class="eyebrow"><?=hd_t('لنبدأ حواراً','Start a conversation')?></div><h2><?=hd_t('لديك مساحة تحلم بها؟','Have a space in mind?')?></h2><p><?=hd_t('أخبرنا عن فكرتك، وسنساعدك على تحويلها إلى مكان يشبهك.','Tell us about your idea. We’ll help shape it into a place that feels like you.')?></p></div><?php if(!empty($_SESSION['flash'])): ?><div class="notice"><?=hd_e($_SESSION['flash'])?></div><?php unset($_SESSION['flash']); endif; ?><form class="contact-form" method="post" action="<?=hd_url('contact.php')?>"><input type="hidden" name="_csrf" value="<?=hd_e(hd_csrf())?>"><input type="text" name="website" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true"><input class="field" name="name" required maxlength="100" placeholder="<?=hd_t('الاسم الكامل','Your name')?>"><input class="field" name="email" type="email" required maxlength="190" placeholder="<?=hd_t('البريد الإلكتروني','Email address')?>"><input class="field" name="phone" maxlength="30" placeholder="<?=hd_t('رقم الهاتف (اختياري)','Phone (optional)')?>"><textarea class="field" name="message" required maxlength="3000" placeholder="<?=hd_t('أخبرنا عن مشروعك...','Tell us about your project...')?>"></textarea><button class="button" type="submit"><?=hd_t('إرسال الرسالة','Send inquiry')?> <span>↗</span></button></form></section>
+</main><footer class="wrap footer"><a class="brand" href="#">harmony<small>architecture · interiors</small></a><span>© <?=date('Y')?> Harmony Decor. <?=hd_t('جميع الحقوق محفوظة','All rights reserved')?>.</span><span><?=hd_t('تصميم يصنع الفرق','Design that makes a difference')?></span></footer>
+</body></html>

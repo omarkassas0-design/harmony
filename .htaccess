@@ -1,55 +1,16 @@
-# Harmony Decor — Apache configuration (works on most shared hosting / cPanel).
 Options -Indexes
 DirectoryIndex index.php
-
-# Never serve hidden / sensitive files.
-<FilesMatch "^\.(?!well-known)|\.(sqlite|sqlite3|db|log|bak|sql|ini|md|tmp|flag)$">
+<FilesMatch "(^\.|\.(sqlite|sqlite3|db|log|bak|sql|ini|md|tmp|flag|env|ya?ml|lock)$)">
   Require all denied
 </FilesMatch>
-
 <IfModule mod_headers.c>
   Header always set X-Content-Type-Options "nosniff"
   Header always set X-Frame-Options "DENY"
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   Header always unset X-Powered-By
-  # Long cache for static assets (they are versioned with ?v=).
-  <FilesMatch "\.(css|js|png|jpg|jpeg|webp|gif|svg|woff2)$">
-    Header set Cache-Control "public, max-age=2592000"
-  </FilesMatch>
 </IfModule>
-
-<IfModule mod_php.c>
-  php_value upload_max_filesize 12M
-  php_value post_max_size 64M
-  php_value memory_limit 256M
-  php_flag display_errors off
-</IfModule>
-<IfModule mod_php7.c>
-  php_value upload_max_filesize 12M
-  php_value post_max_size 64M
-  php_value memory_limit 256M
-  php_flag display_errors off
-</IfModule>
-<IfModule mod_php8.c>
-  php_value upload_max_filesize 12M
-  php_value post_max_size 64M
-  php_value memory_limit 256M
-  php_flag display_errors off
-</IfModule>
-
-<IfModule mod_deflate.c>
-  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/xml
-</IfModule>
-
 <IfModule mod_rewrite.c>
   RewriteEngine On
-  # Force HTTPS (uncomment once your SSL certificate is active):
-  # RewriteCond %{HTTPS} !=on
-  # RewriteCond %{HTTP:X-Forwarded-Proto} !https
-  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
-  RewriteRule ^robots\.txt$ robots.php [L]
-  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  RewriteRule ^(?:inc|data|uploads|\.data)/ - [F,L]
 </IfModule>
-
-ErrorDocument 404 /404.php
-ErrorDocument 403 /404.php

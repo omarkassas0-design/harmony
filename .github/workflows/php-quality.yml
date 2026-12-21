@@ -1,0 +1,21 @@
+name: PHP quality gate
+on:
+  push:
+    branches:
+      - rebuild/harmony-v2
+  pull_request:
+    branches:
+      - main
+jobs:
+  php-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: PHP syntax check
+        run: |
+          php -v
+          find . -name '*.php' -not -path './.git/*' -print0 | xargs -0 -n1 php -l
+      - name: Verify runtime extensions
+        run: |
+          php -r 'foreach (["pdo_sqlite", "gd", "fileinfo", "mbstring"] as $extension) { if (!extension_loaded($extension)) { fwrite(STDERR, "Missing: " . $extension . PHP_EOL); exit(1); } }'
