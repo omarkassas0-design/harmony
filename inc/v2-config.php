@@ -6,7 +6,7 @@ declare(strict_types=1);
  */
 if (!defined('HD_V2')) { http_response_code(404); exit; }
 define('HD_ROOT', dirname(__DIR__));
-define('HD_STORAGE', getenv('HD_STORAGE_PATH') ?: (HD_ROOT . '/.private'));
+define('HD_STORAGE', getenv('HD_STORAGE_PATH') ?: (HD_ROOT . '/.data'));
 define('HD_DB', HD_STORAGE . '/harmony.sqlite');
 define('HD_UPLOADS', HD_STORAGE . '/uploads');
 define('HD_SETUP_KEY', (string)(getenv('HD_SETUP_KEY') ?: ''));
