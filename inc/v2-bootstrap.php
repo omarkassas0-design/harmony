@@ -37,6 +37,14 @@ function hd_csrf_check(): void {
     $token = (string)($_POST['_csrf'] ?? '');
     if (!hash_equals(hd_csrf(), $token)) { http_response_code(419); exit('Invalid request token.'); }
 }
+function hd_admin_guard(): void {
+    if (empty($_SESSION['admin_id'])) { header('Location: /admin/login-v2.php', true, 303); exit; }
+    if (time() - (int)($_SESSION['last_activity'] ?? time()) > 1800) {
+        $_SESSION = []; session_regenerate_id(true);
+        header('Location: /admin/login-v2.php?expired=1', true, 303); exit;
+    }
+    $_SESSION['last_activity'] = time();
+}
 function hd_db(): PDO {
     static $pdo;
     if ($pdo instanceof PDO) return $pdo;
